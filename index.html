@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer</title>
+    <style>
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #202940;
+            color: #000000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            width: 95%;
+            margin: 20px auto;
+            padding: 40px;
+            background: #CAAA98;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 2px solid #9A8678;
+        }
+        h1 {
+            text-align: center;
+            color: #000000;
+            margin-bottom: 8px;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+        h3 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 24px;
+            color: #000000;
+            font-weight: 500;
+            font-size: 1.125rem;
+        }
+        p {
+            text-align: center;
+            margin-bottom: 32px;
+            color: #000000;
+            font-size: 1.125rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        textarea {
+            height: 200px;
+            padding: 16px 20px;
+            border: 2px solid #9A8678;
+            border-radius: 12px;
+            font-size: 16px;
+            resize: vertical;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            line-height: 1.6;
+            background-color: #CAAA98;
+            color: #000000;
+        }
+        textarea::placeholder {
+            color: #6b7280;
+        }
+        button {
+            background: linear-gradient(135deg, #9A8678 0%, #4B4038 100%);
+            color: #000000;
+            border: none;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(75, 64, 56, 0.3);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        button:hover::before {
+            left: 100%;
+        }
+        button .icon {
+            width: 20px;
+            height: 20px;
+        }
+        #summary-output {
+            margin-top: 32px;
+            background: #CAAA98;
+            padding: 24px;
+            border-radius: 12px;
+            border: 2px solid #9A8678;
+            display: none;
+        }
+        #summary-output.show {
+            display: block;
+        }
+        #summary-heading {
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #000000;
+        }
+        #summary-text {
+            line-height: 1.7;
+            font-size: 1rem;
+            color: #000000;
+            margin: 0;
+            text-align: left;
+        }
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            width: 100%;
+            padding-left: 10px;
+        }
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #9A8678;
+            border-top: 2px solid #4B4038;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px;
+                margin: 16px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            textarea {
+                height: 160px;
+                padding: 12px 16px;
+            }
+            button {
+                padding: 14px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <h1>Text Summarizer</h1>
+        <h3>using HuggingFace Transformer</h3>
+        <p>Write or Paste your content below for quick summarization.</p>
+
+        <form id="summarization-form">
+            <textarea id="dialogue-input" placeholder="Enter your content here..." required></textarea>
+            <button type="submit">
+                <svg class="icon" fill="#4B4038" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clip-rule="evenodd"></path>
+                </svg>
+                Summarize
+            </button>
+        </form>
+
+        <div id="summary-output">
+            <h3 id="summary-heading">
+                Content Summary
+            </h3>
+            <p id="summary-text"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("summarization-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+        
+            const dialogueInput = document.getElementById("dialogue-input");
+            const summaryText = document.getElementById("summary-text");
+            const summaryOutput = document.getElementById("summary-output");
+            const submitButton = e.target.querySelector("button");
+        
+            const dialogue = dialogueInput.value.trim();
+            if (!dialogue) return;
+        
+            summaryText.innerHTML = '<div class="loading"><div class="spinner"></div> Generating summary...</div>';
+            summaryOutput.classList.add("show");
+            submitButton.disabled = true;
+        
+            try {
+                const response = await fetch("/summarize/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ dialogue }),
+                });
+        
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+        
+                const data = await response.json();
+                summaryText.innerText = data.summary || "No summary returned.";
+            } catch (err) {
+                summaryText.innerText = `Error: ${err.message}`;
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
